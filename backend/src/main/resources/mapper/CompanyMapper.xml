@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.graduate.mapper.CompanyMapper">
+
+    <select id="selectAll" resultType="com.graduate.entity.Company">
+        SELECT * FROM company ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByCondition" resultType="com.graduate.entity.Company">
+        SELECT * FROM company
+        WHERE 1=1
+        <if test="companyName != null and companyName != ''">
+            AND company_name LIKE CONCAT('%', #{companyName}, '%')
+        </if>
+        <if test="industry != null and industry != ''">
+            AND industry LIKE CONCAT('%', #{industry}, '%')
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectById" resultType="com.graduate.entity.Company" parameterType="java.lang.Long">
+        SELECT * FROM company WHERE id = #{id}
+    </select>
+
+    <select id="selectByUserId" resultType="com.graduate.entity.Company" parameterType="java.lang.Long">
+        SELECT * FROM company WHERE user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="com.graduate.entity.Company" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO company (user_id, company_name, credit_code, contact_person, contact_phone,
+            email, address, industry, scale, description, logo)
+        VALUES (#{userId}, #{companyName}, #{creditCode}, #{contactPerson}, #{contactPhone},
+            #{email}, #{address}, #{industry}, #{scale}, #{description}, #{logo})
+    </insert>
+
+    <update id="update" parameterType="com.graduate.entity.Company">
+        UPDATE company
+        SET company_name = #{companyName}, credit_code = #{creditCode}, contact_person = #{contactPerson},
+            contact_phone = #{contactPhone}, email = #{email}, address = #{address},
+            industry = #{industry}, scale = #{scale}, description = #{description}, logo = #{logo}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM company WHERE id = #{id}
+    </delete>
+
+</mapper>

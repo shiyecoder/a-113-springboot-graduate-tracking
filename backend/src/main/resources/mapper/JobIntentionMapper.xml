@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.graduate.mapper.JobIntentionMapper">
+
+    <resultMap id="BaseResultMap" type="com.graduate.entity.JobIntention">
+        <id column="id" property="id"/>
+        <result column="graduate_id" property="graduateId"/>
+        <result column="expected_job" property="expectedJob"/>
+        <result column="expected_city" property="expectedCity"/>
+        <result column="expected_salary" property="expectedSalary"/>
+        <result column="expected_industry" property="expectedIndustry"/>
+        <result column="self_introduction" property="selfIntroduction"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="graduateName" property="graduateName"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        j.id, j.graduate_id, j.expected_job, j.expected_city, j.expected_salary,
+        j.expected_industry, j.self_introduction, j.create_time, j.update_time,
+        g.real_name as graduateName
+    </sql>
+
+    <sql id="Base_Join">
+        FROM job_intention j LEFT JOIN graduate g ON j.graduate_id = g.id
+    </sql>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        ORDER BY j.create_time DESC
+    </select>
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE 1=1
+        <if test="expectedCity != null and expectedCity != ''">
+            AND j.expected_city LIKE CONCAT('%', #{expectedCity}, '%')
+        </if>
+        <if test="expectedIndustry != null and expectedIndustry != ''">
+            AND j.expected_industry LIKE CONCAT('%', #{expectedIndustry}, '%')
+        </if>
+        <if test="graduateId != null">
+            AND j.graduate_id = #{graduateId}
+        </if>
+        ORDER BY j.create_time DESC
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE j.id = #{id}
+    </select>
+
+    <select id="selectByGraduateId" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE j.graduate_id = #{graduateId}
+    </select>
+
+    <insert id="insert" parameterType="com.graduate.entity.JobIntention" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO job_intention (graduate_id, expected_job, expected_city, expected_salary,
+            expected_industry, self_introduction)
+        VALUES (#{graduateId}, #{expectedJob}, #{expectedCity}, #{expectedSalary},
+            #{expectedIndustry}, #{selfIntroduction})
+    </insert>
+
+    <update id="update" parameterType="com.graduate.entity.JobIntention">
+        UPDATE job_intention
+        SET expected_job = #{expectedJob}, expected_city = #{expectedCity},
+            expected_salary = #{expectedSalary}, expected_industry = #{expectedIndustry},
+            self_introduction = #{selfIntroduction}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM job_intention WHERE id = #{id}
+    </delete>
+
+</mapper>

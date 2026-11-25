@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.graduate.mapper.NoticeMapper">
+
+    <resultMap id="BaseResultMap" type="com.graduate.entity.Notice">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="type" property="type"/>
+        <result column="file_path" property="filePath"/>
+        <result column="file_name" property="fileName"/>
+        <result column="is_top" property="isTop"/>
+        <result column="publisher_id" property="publisherId"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="publisherName" property="publisherName"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        n.id, n.title, n.content, n.type, n.file_path, n.file_name, n.is_top,
+        n.publisher_id, n.create_time, n.update_time,
+        u.real_name as publisherName
+    </sql>
+
+    <sql id="Base_Join">
+        FROM notice n LEFT JOIN sys_user u ON n.publisher_id = u.id
+    </sql>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        ORDER BY n.is_top DESC, n.create_time DESC
+    </select>
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE 1=1
+        <if test="title != null and title != ''">
+            AND n.title LIKE CONCAT('%', #{title}, '%')
+        </if>
+        <if test="type != null and type != ''">
+            AND n.type = #{type}
+        </if>
+        ORDER BY n.is_top DESC, n.create_time DESC
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE n.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.graduate.entity.Notice" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notice (title, content, type, file_path, file_name, is_top, publisher_id)
+        VALUES (#{title}, #{content}, #{type}, #{filePath}, #{fileName}, #{isTop}, #{publisherId})
+    </insert>
+
+    <update id="update" parameterType="com.graduate.entity.Notice">
+        UPDATE notice
+        SET title = #{title}, content = #{content}, type = #{type},
+            file_path = #{filePath}, file_name = #{fileName}, is_top = #{isTop}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM notice WHERE id = #{id}
+    </delete>
+
+</mapper>

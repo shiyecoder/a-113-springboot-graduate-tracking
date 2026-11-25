@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.graduate.mapper.EmploymentLogMapper">
+
+    <select id="selectByEmploymentId" resultType="com.graduate.entity.EmploymentLog" parameterType="java.lang.Long">
+        SELECT * FROM employment_log WHERE employment_id = #{employmentId} ORDER BY change_time DESC
+    </select>
+
+    <select id="selectByGraduateId" resultType="com.graduate.entity.EmploymentLog" parameterType="java.lang.Long">
+        SELECT * FROM employment_log WHERE graduate_id = #{graduateId} ORDER BY change_time DESC
+    </select>
+
+    <select id="selectAll" resultType="com.graduate.entity.EmploymentLog">
+        SELECT * FROM employment_log ORDER BY change_time DESC
+    </select>
+
+    <insert id="insert" parameterType="com.graduate.entity.EmploymentLog" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO employment_log (employment_id, graduate_id, change_field, old_value, new_value)
+        VALUES (#{employmentId}, #{graduateId}, #{changeField}, #{oldValue}, #{newValue})
+    </insert>
+
+</mapper>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.graduate.mapper.GuidanceResourceMapper">
+
+    <resultMap id="BaseResultMap" type="com.graduate.entity.GuidanceResource">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="category" property="category"/>
+        <result column="content" property="content"/>
+        <result column="file_path" property="filePath"/>
+        <result column="file_name" property="fileName"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="download_count" property="downloadCount"/>
+        <result column="publisher_id" property="publisherId"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="publisherName" property="publisherName"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        gr.id, gr.title, gr.category, gr.content, gr.file_path, gr.file_name,
+        gr.view_count, gr.download_count, gr.publisher_id, gr.create_time, gr.update_time,
+        u.real_name as publisherName
+    </sql>
+
+    <sql id="Base_Join">
+        FROM guidance_resource gr LEFT JOIN sys_user u ON gr.publisher_id = u.id
+    </sql>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        ORDER BY gr.create_time DESC
+    </select>
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE 1=1
+        <if test="title != null and title != ''">
+            AND gr.title LIKE CONCAT('%', #{title}, '%')
+        </if>
+        <if test="category != null and category != ''">
+            AND gr.category = #{category}
+        </if>
+        ORDER BY gr.create_time DESC
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE gr.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.graduate.entity.GuidanceResource" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO guidance_resource (title, category, content, file_path, file_name,
+            view_count, download_count, publisher_id)
+        VALUES (#{title}, #{category}, #{content}, #{filePath}, #{fileName},
+            #{viewCount}, #{downloadCount}, #{publisherId})
+    </insert>
+
+    <update id="update" parameterType="com.graduate.entity.GuidanceResource">
+        UPDATE guidance_resource
+        SET title = #{title}, category = #{category}, content = #{content},
+            file_path = #{filePath}, file_name = #{fileName}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM guidance_resource WHERE id = #{id}
+    </delete>
+
+    <update id="incrementViewCount" parameterType="java.lang.Long">
+        UPDATE guidance_resource SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="incrementDownloadCount" parameterType="java.lang.Long">
+        UPDATE guidance_resource SET download_count = download_count + 1 WHERE id = #{id}
+    </update>
+
+</mapper>

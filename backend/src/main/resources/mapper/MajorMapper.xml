@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.graduate.mapper.MajorMapper">
+
+    <resultMap id="BaseResultMap" type="com.graduate.entity.Major">
+        <id column="id" property="id"/>
+        <result column="department_id" property="departmentId"/>
+        <result column="name" property="name"/>
+        <result column="code" property="code"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="departmentName" property="departmentName"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        m.id, m.department_id, m.name, m.code, m.description, m.status, m.create_time, m.update_time,
+        d.name as departmentName
+    </sql>
+
+    <sql id="Base_Join">
+        FROM major m LEFT JOIN department d ON m.department_id = d.id
+    </sql>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        ORDER BY m.id
+    </select>
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE 1=1
+        <if test="name != null and name != ''">
+            AND m.name LIKE CONCAT('%', #{name}, '%')
+        </if>
+        <if test="departmentId != null">
+            AND m.department_id = #{departmentId}
+        </if>
+        ORDER BY m.id
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE m.id = #{id}
+    </select>
+
+    <select id="selectByDepartmentId" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE m.department_id = #{departmentId}
+        ORDER BY m.id
+    </select>
+
+    <insert id="insert" parameterType="com.graduate.entity.Major" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO major (department_id, name, code, description, status)
+        VALUES (#{departmentId}, #{name}, #{code}, #{description}, #{status})
+    </insert>
+
+    <update id="update" parameterType="com.graduate.entity.Major">
+        UPDATE major
+        SET department_id = #{departmentId}, name = #{name}, code = #{code},
+            description = #{description}, status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM major WHERE id = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.graduate.mapper.RecruitmentMapper">
+
+    <resultMap id="BaseResultMap" type="com.graduate.entity.Recruitment">
+        <id column="id" property="id"/>
+        <result column="company_id" property="companyId"/>
+        <result column="job_title" property="jobTitle"/>
+        <result column="job_description" property="jobDescription"/>
+        <result column="salary_range" property="salaryRange"/>
+        <result column="work_city" property="workCity"/>
+        <result column="education_req" property="educationReq"/>
+        <result column="major_req" property="majorReq"/>
+        <result column="hire_count" property="hireCount"/>
+        <result column="deadline" property="deadline"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="companyName" property="companyName"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        r.id, r.company_id, r.job_title, r.job_description, r.salary_range, r.work_city,
+        r.education_req, r.major_req, r.hire_count, r.deadline, r.status, r.create_time, r.update_time,
+        c.company_name as companyName
+    </sql>
+
+    <sql id="Base_Join">
+        FROM recruitment r LEFT JOIN company c ON r.company_id = c.id
+    </sql>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        ORDER BY r.create_time DESC
+    </select>
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE 1=1
+        <if test="jobTitle != null and jobTitle != ''">
+            AND r.job_title LIKE CONCAT('%', #{jobTitle}, '%')
+        </if>
+        <if test="workCity != null and workCity != ''">
+            AND r.work_city LIKE CONCAT('%', #{workCity}, '%')
+        </if>
+        <if test="status != null">
+            AND r.status = #{status}
+        </if>
+        <if test="companyId != null">
+            AND r.company_id = #{companyId}
+        </if>
+        ORDER BY r.create_time DESC
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE r.id = #{id}
+    </select>
+
+    <select id="selectByCompanyId" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE r.company_id = #{companyId}
+        ORDER BY r.create_time DESC
+    </select>
+
+    <insert id="insert" parameterType="com.graduate.entity.Recruitment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO recruitment (company_id, job_title, job_description, salary_range, work_city,
+            education_req, major_req, hire_count, deadline, status)
+        VALUES (#{companyId}, #{jobTitle}, #{jobDescription}, #{salaryRange}, #{workCity},
+            #{educationReq}, #{majorReq}, #{hireCount}, #{deadline}, #{status})
+    </insert>
+
+    <update id="update" parameterType="com.graduate.entity.Recruitment">
+        UPDATE recruitment
+        SET job_title = #{jobTitle}, job_description = #{jobDescription}, salary_range = #{salaryRange},
+            work_city = #{workCity}, education_req = #{educationReq}, major_req = #{majorReq},
+            hire_count = #{hireCount}, deadline = #{deadline}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM recruitment WHERE id = #{id}
+    </delete>
+
+    <update id="updateStatus">
+        UPDATE recruitment SET status = #{status} WHERE id = #{id}
+    </update>
+
+</mapper>

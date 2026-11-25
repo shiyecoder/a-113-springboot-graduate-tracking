@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.graduate.mapper.EmploymentMapper">
+
+    <resultMap id="BaseResultMap" type="com.graduate.entity.Employment">
+        <id column="id" property="id"/>
+        <result column="graduate_id" property="graduateId"/>
+        <result column="company_name" property="companyName"/>
+        <result column="job_title" property="jobTitle"/>
+        <result column="salary_range" property="salaryRange"/>
+        <result column="industry" property="industry"/>
+        <result column="city" property="city"/>
+        <result column="entry_date" property="entryDate"/>
+        <result column="employment_status" property="employmentStatus"/>
+        <result column="is_major_related" property="isMajorRelated"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="graduateName" property="graduateName"/>
+        <result column="studentNo" property="studentNo"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        e.id, e.graduate_id, e.company_name, e.job_title, e.salary_range, e.industry, e.city,
+        e.entry_date, e.employment_status, e.is_major_related, e.remark, e.create_time, e.update_time,
+        g.real_name as graduateName, g.student_no as studentNo
+    </sql>
+
+    <sql id="Base_Join">
+        FROM employment e LEFT JOIN graduate g ON e.graduate_id = g.id
+    </sql>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        ORDER BY e.create_time DESC
+    </select>
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE 1=1
+        <if test="employmentStatus != null and employmentStatus != ''">
+            AND e.employment_status = #{employmentStatus}
+        </if>
+        <if test="industry != null and industry != ''">
+            AND e.industry LIKE CONCAT('%', #{industry}, '%')
+        </if>
+        <if test="graduateName != null and graduateName != ''">
+            AND g.real_name LIKE CONCAT('%', #{graduateName}, '%')
+        </if>
+        ORDER BY e.create_time DESC
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE e.id = #{id}
+    </select>
+
+    <select id="selectByGraduateId" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE e.graduate_id = #{graduateId}
+    </select>
+
+    <insert id="insert" parameterType="com.graduate.entity.Employment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO employment (graduate_id, company_name, job_title, salary_range, industry, city,
+            entry_date, employment_status, is_major_related, remark)
+        VALUES (#{graduateId}, #{companyName}, #{jobTitle}, #{salaryRange}, #{industry}, #{city},
+            #{entryDate}, #{employmentStatus}, #{isMajorRelated}, #{remark})
+    </insert>
+
+    <update id="update" parameterType="com.graduate.entity.Employment">
+        UPDATE employment
+        SET graduate_id = #{graduateId}, company_name = #{companyName}, job_title = #{jobTitle},
+            salary_range = #{salaryRange}, industry = #{industry}, city = #{city},
+            entry_date = #{entryDate}, employment_status = #{employmentStatus},
+            is_major_related = #{isMajorRelated}, remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM employment WHERE id = #{id}
+    </delete>
+
+    <select id="countByStatus" resultType="int" parameterType="java.lang.String">
+        SELECT COUNT(*) FROM employment WHERE employment_status = #{status}
+    </select>
+
+    <select id="countGroupByStatus" resultType="java.util.Map">
+        SELECT e.employment_status as name, COUNT(*) as value
+        FROM employment e
+        LEFT JOIN graduate g ON e.graduate_id = g.id
+        WHERE e.employment_status IS NOT NULL AND e.employment_status != ''
+        <if test="departmentId != null">AND g.department_id = #{departmentId}</if>
+        <if test="majorId != null">AND g.major_id = #{majorId}</if>
+        <if test="graduationYear != null">AND g.graduation_year = #{graduationYear}</if>
+        GROUP BY e.employment_status
+    </select>
+
+    <select id="countByIndustry" resultType="java.util.Map">
+        SELECT e.industry as name, COUNT(*) as value
+        FROM employment e
+        LEFT JOIN graduate g ON e.graduate_id = g.id
+        WHERE e.industry IS NOT NULL AND e.industry != ''
+        <if test="departmentId != null">AND g.department_id = #{departmentId}</if>
+        <if test="majorId != null">AND g.major_id = #{majorId}</if>
+        <if test="graduationYear != null">AND g.graduation_year = #{graduationYear}</if>
+        GROUP BY e.industry
+    </select>
+
+    <select id="countBySalaryRange" resultType="java.util.Map">
+        SELECT e.salary_range as name, COUNT(*) as value
+        FROM employment e
+        LEFT JOIN graduate g ON e.graduate_id = g.id
+        WHERE e.salary_range IS NOT NULL AND e.salary_range != ''
+        <if test="departmentId != null">AND g.department_id = #{departmentId}</if>
+        <if test="majorId != null">AND g.major_id = #{majorId}</if>
+        <if test="graduationYear != null">AND g.graduation_year = #{graduationYear}</if>
+        GROUP BY e.salary_range
+    </select>
+
+    <select id="countByCity" resultType="java.util.Map">
+        SELECT e.city as name, COUNT(*) as value
+        FROM employment e
+        LEFT JOIN graduate g ON e.graduate_id = g.id
+        WHERE e.city IS NOT NULL AND e.city != ''
+        <if test="departmentId != null">AND g.department_id = #{departmentId}</if>
+        <if test="majorId != null">AND g.major_id = #{majorId}</if>
+        <if test="graduationYear != null">AND g.graduation_year = #{graduationYear}</if>
+        GROUP BY e.city
+    </select>
+
+    <select id="countByDepartment" resultType="java.util.Map">
+        SELECT d.name as name, COUNT(*) as value
+        FROM employment e
+        LEFT JOIN graduate g ON e.graduate_id = g.id
+        LEFT JOIN department d ON g.department_id = d.id
+        WHERE e.employment_status = '就业'
+        <if test="departmentId != null">AND g.department_id = #{departmentId}</if>
+        <if test="majorId != null">AND g.major_id = #{majorId}</if>
+        <if test="graduationYear != null">AND g.graduation_year = #{graduationYear}</if>
+        GROUP BY d.name
+    </select>
+
+    <select id="countByMajorRelated" resultType="java.util.Map">
+        SELECT CASE WHEN e.is_major_related = 1 THEN '对口' ELSE '不对口' END as name,
+               COUNT(*) as value
+        FROM employment e
+        LEFT JOIN graduate g ON e.graduate_id = g.id
+        WHERE e.employment_status = '就业'
+        <if test="departmentId != null">AND g.department_id = #{departmentId}</if>
+        <if test="majorId != null">AND g.major_id = #{majorId}</if>
+        <if test="graduationYear != null">AND g.graduation_year = #{graduationYear}</if>
+        GROUP BY e.is_major_related
+    </select>
+
+    <select id="countByYear" resultType="java.util.Map">
+        SELECT g.graduation_year as name,
+               SUM(CASE WHEN e.employment_status = '就业' THEN 1 ELSE 0 END) as value,
+               COUNT(*) as total
+        FROM employment e
+        LEFT JOIN graduate g ON e.graduate_id = g.id
+        WHERE g.graduation_year IS NOT NULL
+        <if test="departmentId != null">AND g.department_id = #{departmentId}</if>
+        <if test="majorId != null">AND g.major_id = #{majorId}</if>
+        <if test="graduationYear != null">AND g.graduation_year = #{graduationYear}</if>
+        GROUP BY g.graduation_year
+        ORDER BY g.graduation_year
+    </select>
+
+    <select id="selectAllFiltered" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE 1=1
+        <if test="departmentId != null">AND g.department_id = #{departmentId}</if>
+        <if test="majorId != null">AND g.major_id = #{majorId}</if>
+        <if test="graduationYear != null">AND g.graduation_year = #{graduationYear}</if>
+        ORDER BY e.create_time DESC
+    </select>
+
+</mapper>

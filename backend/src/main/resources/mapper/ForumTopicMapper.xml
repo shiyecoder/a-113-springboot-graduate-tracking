@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.graduate.mapper.ForumTopicMapper">
+
+    <resultMap id="BaseResultMap" type="com.graduate.entity.ForumTopic">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="category" property="category"/>
+        <result column="user_id" property="userId"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="comment_count" property="commentCount"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="userName" property="userName"/>
+        <result column="userAvatar" property="userAvatar"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ft.id, ft.title, ft.content, ft.category, ft.user_id, ft.view_count,
+        ft.comment_count, ft.create_time, ft.update_time,
+        u.real_name as userName, u.avatar as userAvatar
+    </sql>
+
+    <sql id="Base_Join">
+        FROM forum_topic ft LEFT JOIN sys_user u ON ft.user_id = u.id
+    </sql>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        ORDER BY ft.create_time DESC
+    </select>
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE 1=1
+        <if test="title != null and title != ''">
+            AND ft.title LIKE CONCAT('%', #{title}, '%')
+        </if>
+        <if test="category != null and category != ''">
+            AND ft.category = #{category}
+        </if>
+        ORDER BY ft.create_time DESC
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE ft.id = #{id}
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE ft.user_id = #{userId}
+        ORDER BY ft.create_time DESC
+    </select>
+
+    <insert id="insert" parameterType="com.graduate.entity.ForumTopic" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO forum_topic (title, content, category, user_id)
+        VALUES (#{title}, #{content}, #{category}, #{userId})
+    </insert>
+
+    <update id="update" parameterType="com.graduate.entity.ForumTopic">
+        UPDATE forum_topic
+        SET title = #{title}, content = #{content}, category = #{category}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM forum_topic WHERE id = #{id}
+    </delete>
+
+    <update id="incrementViewCount" parameterType="java.lang.Long">
+        UPDATE forum_topic SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="incrementCommentCount" parameterType="java.lang.Long">
+        UPDATE forum_topic SET comment_count = comment_count + 1 WHERE id = #{id}
+    </update>
+
+</mapper>

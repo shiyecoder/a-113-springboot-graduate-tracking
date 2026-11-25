@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.graduate.mapper.GraduateMapper">
+
+    <resultMap id="BaseResultMap" type="com.graduate.entity.Graduate">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="student_no" property="studentNo"/>
+        <result column="real_name" property="realName"/>
+        <result column="gender" property="gender"/>
+        <result column="department_id" property="departmentId"/>
+        <result column="major_id" property="majorId"/>
+        <result column="class_name" property="className"/>
+        <result column="enrollment_year" property="enrollmentYear"/>
+        <result column="graduation_year" property="graduationYear"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="hometown" property="hometown"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="departmentName" property="departmentName"/>
+        <result column="majorName" property="majorName"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        g.id, g.user_id, g.student_no, g.real_name, g.gender, g.department_id, g.major_id,
+        g.class_name, g.enrollment_year, g.graduation_year, g.phone, g.email, g.hometown,
+        g.create_time, g.update_time,
+        d.name as departmentName, m.name as majorName
+    </sql>
+
+    <sql id="Base_Join">
+        FROM graduate g
+        LEFT JOIN department d ON g.department_id = d.id
+        LEFT JOIN major m ON g.major_id = m.id
+    </sql>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        ORDER BY g.id
+    </select>
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE 1=1
+        <if test="realName != null and realName != ''">
+            AND g.real_name LIKE CONCAT('%', #{realName}, '%')
+        </if>
+        <if test="studentNo != null and studentNo != ''">
+            AND g.student_no LIKE CONCAT('%', #{studentNo}, '%')
+        </if>
+        <if test="departmentId != null">
+            AND g.department_id = #{departmentId}
+        </if>
+        <if test="majorId != null">
+            AND g.major_id = #{majorId}
+        </if>
+        <if test="graduationYear != null">
+            AND g.graduation_year = #{graduationYear}
+        </if>
+        ORDER BY g.id
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE g.id = #{id}
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT <include refid="Base_Column_List"/>
+        <include refid="Base_Join"/>
+        WHERE g.user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="com.graduate.entity.Graduate" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO graduate (user_id, student_no, real_name, gender, department_id, major_id,
+            class_name, enrollment_year, graduation_year, phone, email, hometown)
+        VALUES (IFNULL(#{userId}, 0), #{studentNo}, #{realName}, #{gender}, #{departmentId}, #{majorId},
+            #{className}, #{enrollmentYear}, #{graduationYear}, #{phone}, #{email}, #{hometown})
+    </insert>
+
+    <update id="update" parameterType="com.graduate.entity.Graduate">
+        UPDATE graduate
+        SET student_no = #{studentNo}, real_name = #{realName}, gender = #{gender},
+            department_id = #{departmentId}, major_id = #{majorId}, class_name = #{className},
+            enrollment_year = #{enrollmentYear}, graduation_year = #{graduationYear},
+            phone = #{phone}, email = #{email}, hometown = #{hometown}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM graduate WHERE id = #{id}
+    </delete>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM graduate
+    </select>
+
+</mapper>
